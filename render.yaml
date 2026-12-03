@@ -4,11 +4,11 @@ services:
     runtime: docker
     dockerfilePath: ./Dockerfile
     dockerContext: .
-    plan: starter
+    plan: free
     region: frankfurt
     branch: main
     autoDeployTrigger: checksPass
-    preDeployCommand: node scripts/migrate.cjs
+    # Database migrations run in docker-entrypoint.sh; Free does not support preDeployCommand.
     healthCheckPath: /api/v1/health
     envVars:
       - key: NODE_ENV
