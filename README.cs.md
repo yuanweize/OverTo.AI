@@ -4,13 +4,13 @@
 
 # OvěřTo.AI
 
-**Open-source platforma pro detekci podvodů a nezávislé ověřování zpráv.**
+**Platforma se zpřístupněným zdrojovým kódem pro detekci podvodů a nezávislé ověřování zpráv.**
 
 Asistent založený na důkazech pro české a vícejazyčné zprávy. Pomáhá analyzovat podezřelé komunikace, rozpoznávat podezřelé podvodné znaky a bezpečně ověřovat žádosti dříve, než dojde k nevratným krokům.
 
 [![CI](https://github.com/yuanweize/OverTo.AI/actions/workflows/ci.yml/badge.svg)](https://github.com/yuanweize/OverTo.AI/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/yuanweize/OverTo.AI?color=2454cf)](https://github.com/yuanweize/OverTo.AI/releases)
-[![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-2454cf.svg)](LICENSE)
+[![Nový původní kód: PolyForm NC](https://img.shields.io/badge/new%20work-PolyForm%20NC-2454cf.svg)](LICENSE.md)
 [![GHCR](https://img.shields.io/badge/GHCR-Container_Image-blue?logo=docker)](https://github.com/users/yuanweize/packages/container/package/overto.ai)
 
 [Rychlý start](#rychlý-start) · [Klíčové funkce](#klíčové-funkce) · [Vizuální přehled](#vizuální-přehled) · [Architektura](#jak-to-funguje) · [API](#rozhraní-api-v-kostce) · [Vlastní provoz](docs/deployment/self-host.md) · [Dokumentace](#dokumentace) · [English](README.md)
@@ -244,5 +244,5 @@ npm run build
 
 ## Licence
 
-Tento projekt je licencován pod licencí [Apache-2.0](LICENSE).
+Nové původní části projektu jsou dostupné pod licencí [PolyForm Noncommercial 1.0.0](LICENSES/PolyForm-Noncommercial-1.0.0.txt). Komerční využití nad rámec příslušných licenčních podmínek vyžaduje samostatné písemné oprávnění. Dříve udělené licence Apache-2.0, včetně nezměněných částí, zůstávají platné. Viz [rozsah licence a komerční oprávnění](LICENSE.md).
 Licence a oznámení komponent třetích stran jsou uvedeny v souboru [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

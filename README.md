@@ -4,13 +4,13 @@
 
 # OvěřTo.AI
 
-**Open-source scam detection and verification platform.**
+**Source-available scam detection and verification platform.**
 
 An evidence-led assistant for Czech and multilingual messages, helping people examine suspicious communications, identify grounded warning signs, and independently verify requests before taking irreversible action.
 
 [![CI](https://github.com/yuanweize/OverTo.AI/actions/workflows/ci.yml/badge.svg)](https://github.com/yuanweize/OverTo.AI/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/yuanweize/OverTo.AI?color=2454cf)](https://github.com/yuanweize/OverTo.AI/releases)
-[![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-2454cf.svg)](LICENSE)
+[![New original work: PolyForm NC](https://img.shields.io/badge/new%20work-PolyForm%20NC-2454cf.svg)](LICENSE.md)
 [![GHCR](https://img.shields.io/badge/GHCR-Container_Image-blue?logo=docker)](https://github.com/users/yuanweize/packages/container/package/overto.ai)
 
 [Quick Start](#quick-start) · [Core Features](#core-features) · [Visual Showcase](#product-showcase) · [Architecture](#how-it-works) · [API](#api-at-a-glance) · [Self-Hosting](docs/deployment/self-host.md) · [Documentation](#documentation) · [Čeština](README.cs.md)
@@ -244,5 +244,5 @@ npm run build
 
 ## License
 
-This project is licensed under the [Apache-2.0 License](LICENSE).
+New original development is source-available under [PolyForm Noncommercial 1.0.0](LICENSES/PolyForm-Noncommercial-1.0.0.txt). Commercial permissions beyond the applicable terms are available by separate written agreement. The earlier Apache-2.0 grants, including unchanged baseline material, remain valid. See the [license scope and commercial authorization](LICENSE.md).
 Third-party component notices and licenses are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
