@@ -10,15 +10,22 @@ describe('Production & Render Deployment Configuration Integrity', () => {
   });
 
   describe('render.yaml Blueprint Syntax & Invariants', () => {
-    it('enforces verified checksPass trigger, pre-deploy migration, and proper env keys', async () => {
+    it('enforces verified checksPass trigger, Free-plan startup migration, and proper env keys', async () => {
       const yamlContent = await readFile('render.yaml', 'utf8');
 
       // 1. autoDeployTrigger must be checksPass, autoDeploy: true is rejected
       expect(yamlContent).toMatch(/autoDeployTrigger:\s*checksPass/);
       expect(yamlContent).not.toMatch(/autoDeploy:\s*true/);
 
-      // 2. Pre-deploy migration must execute compiled script
-      expect(yamlContent).toMatch(/preDeployCommand:\s*node scripts\/migrate\.cjs/);
+      // 2. The Free plan cannot use preDeployCommand. Migrations run in the
+      // container entrypoint instead, before starting the application.
+      expect(yamlContent).toMatch(/plan:\s*free/);
+      expect(yamlContent).not.toMatch(/^\s*preDeployCommand:/m);
+      const entrypoint = await readFile('docker-entrypoint.sh', 'utf8');
+      const dockerfile = await readFile('Dockerfile', 'utf8');
+      expect(entrypoint).toMatch(/node scripts\/migrate\.cjs \|\|/);
+      expect(entrypoint.indexOf('node scripts/migrate.cjs')).toBeLessThan(entrypoint.indexOf('exec "$@"'));
+      expect(dockerfile).toMatch(/ENTRYPOINT.*docker-entrypoint\.sh/);
 
       // 3. Health check path must point to /api/v1/health
       expect(yamlContent).toMatch(/healthCheckPath:\s*\/api\/v1\/health/);

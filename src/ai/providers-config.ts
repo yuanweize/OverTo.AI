@@ -20,8 +20,17 @@ export function isAllowedProviderBaseUrl(value: string): boolean {
   const registered = [process.env.OPENAI_BASE_URL || 'https://api.openai.com/v1', ...(process.env.AI_ALLOWED_BASE_URLS || '').split(',').map(x => x.trim()).filter(Boolean)];
   if (!registered.includes(value)) return false;
   if (url.protocol === 'https:') return true;
-  const localAddresses = new Set(['127.0.0.1', '[::1]', ...Object.values(networkInterfaces()).flatMap(entries => entries ?? []).map(entry => entry.address)]);
-  return (process.env.NODE_ENV === 'development' || process.env.NODE_ENV === 'test') && process.env.AI_LOCAL_ONLY === 'true' && url.protocol === 'http:' && localAddresses.has(url.hostname);
+  if ((process.env.NODE_ENV !== 'development' && process.env.NODE_ENV !== 'test') ||
+      process.env.AI_LOCAL_ONLY !== 'true' || url.protocol !== 'http:') return false;
+  if (url.hostname === '127.0.0.1' || url.hostname === '[::1]') return true;
+  try {
+    const localAddresses = Object.values(networkInterfaces()).flatMap(entries => entries ?? []);
+    return localAddresses.some(entry => entry.address === url.hostname);
+  } catch {
+    // Restricted/container environments may prohibit interface enumeration.
+    // Without proof that a non-loopback address belongs to this host, fail closed.
+    return false;
+  }
 }
 
 export function validateProviderSettings(input: unknown): ProviderSettings {
