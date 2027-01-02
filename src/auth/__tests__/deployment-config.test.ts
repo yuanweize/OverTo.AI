@@ -4,21 +4,50 @@ import { accountDeployment } from '../deployment';
 import { getMigrationCredentials } from '../../../scripts/migrate-selfhost';
 import { GET as healthGet } from '@/app/api/v1/health/route';
 
+// Limit the plan assertion to the named web service, not the database or
+// another service that independently happens to use the Free plan.
+function demoWebService(yamlContent: string): string {
+  const section = yamlContent.match(/^services:[^\S\r\n]*\r?\n((?:[ \t].*(?:\r?\n|$)|\r?\n)*)/m)?.[1] ?? '';
+  const matches = section.split(/^  - /m).filter((entry) =>
+    /^type:[ \t]*web[ \t]*\r?$/m.test(entry) &&
+    /^    name:[ \t]*overto-ai-demo[ \t]*\r?$/m.test(entry)
+  );
+  expect(matches).toHaveLength(1);
+  return matches[0];
+}
+
 describe('Production & Render Deployment Configuration Integrity', () => {
   beforeEach(() => {
     vi.unstubAllEnvs();
   });
 
   describe('render.yaml Blueprint Syntax & Invariants', () => {
-    it('enforces verified checksPass trigger, pre-deploy migration, and proper env keys', async () => {
+    it('does not mistake the free database for a free web service', async () => {
+      const yamlContent = await readFile('render.yaml', 'utf8');
+      const originalService = demoWebService(yamlContent);
+      const modifiedService = originalService.replace(/^    plan:[ \t]*free[ \t]*\r?$/m, '    plan: starter');
+      expect(modifiedService).not.toBe(originalService);
+      const modified = yamlContent.replace(originalService, modifiedService);
+      expect(modified).toMatch(/^    plan:[ \t]*free[ \t]*\r?$/m);
+      expect(demoWebService(modified)).not.toMatch(/^    plan:[ \t]*free[ \t]*\r?$/m);
+    });
+
+    it('enforces verified checksPass trigger, Free-plan startup migration, and proper env keys', async () => {
       const yamlContent = await readFile('render.yaml', 'utf8');
 
       // 1. autoDeployTrigger must be checksPass, autoDeploy: true is rejected
       expect(yamlContent).toMatch(/autoDeployTrigger:\s*checksPass/);
       expect(yamlContent).not.toMatch(/autoDeploy:\s*true/);
 
-      // 2. Pre-deploy migration must execute compiled script
-      expect(yamlContent).toMatch(/preDeployCommand:\s*node scripts\/migrate\.cjs/);
+      // 2. The Free plan cannot use preDeployCommand. Migrations run in the
+      // container entrypoint instead, before starting the application.
+      expect(demoWebService(yamlContent)).toMatch(/^    plan:[ \t]*free[ \t]*\r?$/m);
+      expect(yamlContent).not.toMatch(/^\s*preDeployCommand:/m);
+      const entrypoint = await readFile('docker-entrypoint.sh', 'utf8');
+      const dockerfile = await readFile('Dockerfile', 'utf8');
+      expect(entrypoint).toMatch(/node scripts\/migrate\.cjs \|\|/);
+      expect(entrypoint.indexOf('node scripts/migrate.cjs')).toBeLessThan(entrypoint.indexOf('exec "$@"'));
+      expect(dockerfile).toMatch(/ENTRYPOINT.*docker-entrypoint\.sh/);
 
       // 3. Health check path must point to /api/v1/health
       expect(yamlContent).toMatch(/healthCheckPath:\s*\/api\/v1\/health/);
